@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f4ed">
-<title>米と記憶 — パエリア手帖</title>
+<title>米と記憶 — パエリア手帖 v1.1</title>
 <link rel="stylesheet"
  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -128,6 +128,7 @@ h2 { margin:0; font-size:14px }
   border-radius:6px;
   background:#fffef9;
 }
+.card + .card { margin-top:14px }
 .station {
   display:inline-block;
   padding:3px 7px;
@@ -253,8 +254,8 @@ footer span:first-child { color:var(--ink); font:16px serif }
     <p>あの街で出会った一皿も、また行きたいあのお店も。<br>
        自分だけのパエリア手帖。</p>
     <div class="stats">
-      <span><b>1</b>軒の記録</span>
-      <span><b>9.7</b>平均評価 / 10</span>
+      <span><b>3</b>軒の記録</span>
+      <span><b>9.1</b>平均評価 / 10</span>
     </div>
   </section>
 
@@ -275,10 +276,10 @@ footer span:first-child { color:var(--ink); font:16px serif }
       <aside>
         <div class="list-heading">
           <h2>私のパエリアマップ</h2>
-          <span id="result-count" aria-live="polite">1軒</span>
+          <span id="result-count" aria-live="polite">3軒</span>
         </div>
 
-        <article id="restaurant" class="card">
+        <article id="restaurant" data-location="35.673414728722136,139.77005420430294" data-alias="アロセリア ラ パンサ 東京都中央区銀座" class="card">
           <span class="station">銀座一丁目駅 徒歩3分</span>
           <h3>アロセリア・ラ・パンサ</h3>
 
@@ -306,6 +307,62 @@ footer span:first-child { color:var(--ink); font:16px serif }
           </a>
         </article>
 
+        <article data-location="35.6709,139.7623" data-map-note="店舗周辺の目安" class="card">
+          <span class="station">銀座駅</span>
+          <h3>銀座エスペロ</h3>
+
+          <div class="scores" aria-label="各10点満点の評価">
+            <div class="score">
+              <span>味</span><strong>9</strong><small>/ 10</small>
+            </div>
+            <div class="score">
+              <span>雰囲気</span><strong>8</strong><small>/ 10</small>
+            </div>
+            <div class="score">
+              <span>コスパ</span><strong>10</strong><small>/ 10</small>
+            </div>
+          </div>
+
+          <div class="details">
+            <span>¥2,000〜 / 人</span><span>昼/夜</span>
+          </div>
+          <p class="comment">昼のコスパがよい、大人数で行くとよりgood</p>
+
+          <a class="tabelog"
+            href="https://ginza-espero.com/localizacion/"
+            target="_blank" rel="noopener noreferrer">
+            公式サイト ↗
+          </a>
+        </article>
+
+        <article data-location="35.6569,139.7025" data-map-note="店舗周辺の目安" class="card">
+          <span class="station">渋谷駅</span>
+          <h3>チリンギートエスクリバ</h3>
+
+          <div class="scores" aria-label="各10点満点の評価">
+            <div class="score">
+              <span>味</span><strong>9</strong><small>/ 10</small>
+            </div>
+            <div class="score">
+              <span>雰囲気</span><strong>9</strong><small>/ 10</small>
+            </div>
+            <div class="score">
+              <span>コスパ</span><strong>8</strong><small>/ 10</small>
+            </div>
+          </div>
+
+          <div class="details">
+            <span>¥2,000〜 / 人</span><span>夜</span>
+          </div>
+          <p class="comment">パエリアも美味しいが、タパスやお酒も含め総合的によい</p>
+
+          <a class="tabelog"
+            href="https://xiringuitoescriba.jp/shibuya/"
+            target="_blank" rel="noopener noreferrer">
+            公式サイト ↗
+          </a>
+        </article>
+
         <p id="empty" hidden>該当するお店がありません。</p>
       </aside>
 
@@ -323,7 +380,7 @@ footer span:first-child { color:var(--ink); font:16px serif }
 
 <footer>
   <span>米と記憶</span>
-  <span>おいしかった、を忘れないために。</span>
+  <span>おいしかった、を忘れないために。 · v1.1</span>
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -331,12 +388,23 @@ footer span:first-child { color:var(--ink); font:16px serif }
 (() => {
   const $ = id => document.getElementById(id);
   let map = null;
-  let marker = null;
-  const location = [35.673414728722136, 139.77005420430294];
+  const records = Array.from(document.querySelectorAll(".card"), card => ({
+    card,
+    location: card.dataset.location.split(",").map(Number),
+    text: [card.textContent, card.dataset.alias || ""].join(" ").normalize("NFKC").toLowerCase(),
+    marker: null
+  }));
+
+  function fitResults() {
+    const points = records.filter(record => !record.card.hidden).map(record => record.location);
+    if (points.length === 1) map.setView(points[0], 15);
+    if (points.length > 1) map.fitBounds(points, { padding:[28, 28], maxZoom:16 });
+  }
 
   if (typeof L !== "undefined") {
     try {
-      map = L.map("map", { zoomControl:false }).setView(location, 15);
+      map = L.map("map", { zoomControl:false });
+      fitResults();
       L.control.zoom({ position:"topright" }).addTo(map);
 
       const tiles = L.tileLayer(
@@ -364,20 +432,22 @@ footer span:first-child { color:var(--ink); font:16px serif }
       });
       tiles.addTo(map);
 
-      const popup = document.createElement("div");
-      const title = document.createElement("strong");
-      title.textContent = "アロセリア・ラ・パンサ";
-      const station = document.createElement("div");
-      station.textContent = "銀座一丁目駅 徒歩3分";
-      popup.append(title, station);
+      records.forEach(record => {
+        const popup = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = record.card.querySelector("h3").textContent;
+        const station = document.createElement("div");
+        station.textContent = [record.card.querySelector(".station").textContent, record.card.dataset.mapNote].filter(Boolean).join(" · ");
+        popup.append(title, station);
 
-      marker = L.circleMarker(location, {
-        radius:10,
-        color:"#fffaf0",
-        weight:3,
-        fillColor:"#c35c37",
-        fillOpacity:1
-      }).bindPopup(popup).addTo(map);
+        record.marker = L.circleMarker(record.location, {
+          radius:10,
+          color:"#fffaf0",
+          weight:3,
+          fillColor:"#c35c37",
+          fillOpacity:1
+        }).bindPopup(popup).addTo(map);
+      });
     } catch {
       $("map-error").hidden = false;
     }
@@ -392,36 +462,28 @@ footer span:first-child { color:var(--ink); font:16px serif }
     $("map-tab").setAttribute("aria-pressed", String(showMap));
     $("list-tab").setAttribute("aria-pressed", String(!showMap));
     if (showMap && map) {
-      requestAnimationFrame(() => map.invalidateSize());
+      requestAnimationFrame(() => { map.invalidateSize(); fitResults(); });
     }
   }
 
   $("map-tab").addEventListener("click", () => changeView(true));
   $("list-tab").addEventListener("click", () => changeView(false));
 
-  const searchableText = [
-    "アロセリア・ラ・パンサ",
-    "アロセリア ラ パンサ",
-    "銀座一丁目駅",
-    "東京都中央区銀座",
-    "人生で一番おいしかった",
-    "夜"
-  ].join(" ").normalize("NFKC").toLowerCase();
-
   $("search").addEventListener("input", event => {
-    const query = event.target.value.trim().normalize("NFKC").toLowerCase();
-    const matches = query.split(/\s+/).every(word =>
-      searchableText.includes(word)
-    );
-
-    $("restaurant").hidden = !matches;
-    $("empty").hidden = matches;
-    $("result-count").textContent = matches ? "1軒" : "0軒";
-
-    if (map && marker) {
-      if (matches && !map.hasLayer(marker)) marker.addTo(map);
-      if (!matches && map.hasLayer(marker)) marker.remove();
+    const words = event.target.value.trim().normalize("NFKC").toLowerCase().split(/\s+/);
+    let count = 0;
+    for (const record of records) {
+      const matches = words.every(word => record.text.includes(word));
+      record.card.hidden = !matches;
+      if (matches) count++;
+      if (record.marker) {
+        if (matches) record.marker.addTo(map);
+        else record.marker.remove();
+      }
     }
+    $("empty").hidden = count > 0;
+    $("result-count").textContent = count + "軒";
+    if (map && !$("journal").classList.contains("list-only")) fitResults();
   });
 })();
 </script>
