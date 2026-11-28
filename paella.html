@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f4ed">
-<title>米と記憶 — パエリア手帖 v1.1</title>
+<title>スペイン料理店一覧 v1.3</title>
 <link rel="stylesheet"
  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -234,25 +234,102 @@ footer span:first-child { color:var(--ink); font:16px serif }
   .list-only .card { max-width:none }
   footer { margin-top:16px; font-size:9px }
 }
+
+/* 地中海の絵皿とバレンシアのタイルをモチーフにした配色 */
+:root { --paper:#fffaf0; --ink:#16395a; --muted:#536775; --accent:#ad3926; --line:#dddccb }
+body { font-family:"DM Sans","Hiragino Sans","Yu Gothic",sans-serif }
+header { border:0; padding-block:18px }
+.brand { gap:10px }
+.brand-icon { width:44px; height:44px; display:grid; place-items:center;
+  background:#184d80; color:#fff7db; font-size:36px; line-height:1; border-radius:10px }
+.brand-name { font:800 23px/1.2 system-ui,sans-serif; letter-spacing:.03em }
+.brand small { color:#a83c29; font-weight:700; letter-spacing:.14em }
+.intro { isolation:isolate; position:relative; overflow:hidden; border-radius:18px;
+  padding:36px clamp(24px,4vw,54px); background:#ffdb73 }
+.intro h1 { font:800 clamp(30px,3.6vw,50px)/1.26 system-ui,sans-serif;
+  letter-spacing:-.045em; margin:14px 0 }
+.eyebrow { font-size:11px; font-weight:800; color:#84401c; letter-spacing:.16em }
+.intro p { color:#414c53; margin:0 }
+.stats { gap:24px; margin-top:19px; color:#334955 }
+.stats b { font:800 24px/1 system-ui,sans-serif }
+.hero-art { position:absolute; z-index:-1; inset:0 0 0 auto; width:40%; pointer-events:none }
+.tile-panel { position:absolute; inset:0 0 0 10%; background-color:#fff7dd;
+  background-image:radial-gradient(circle at 0 0, #176986 0 22%, transparent 23%),
+    radial-gradient(circle at 100% 100%, #176986 0 22%, transparent 23%),
+    radial-gradient(circle at 100% 0, #ed7750 0 22%, transparent 23%),
+    radial-gradient(circle at 0 100%, #ed7750 0 22%, transparent 23%),
+    radial-gradient(circle,#edaa29 0 14%,transparent 15%);
+  background-size:52px 52px; transform:skewX(-10deg); transform-origin:bottom left; right:-60px }
+.pan { position:absolute; width:clamp(112px,17vw,195px); aspect-ratio:1;
+  top:50%; left:50%; transform:translate(-50%,-50%) rotate(-20deg);
+  border:8px solid #193c52; border-radius:50%; box-shadow:3px 6px 0 #133b4c33;
+  background-color:#f4b12c; background-image:
+    radial-gradient(ellipse at 28% 33%,#bf452c 0 6%,transparent 7%),
+    radial-gradient(ellipse at 72% 70%,#bf452c 0 7%,transparent 8%),
+    radial-gradient(ellipse at 56% 38%,#284d54 0 7%,transparent 8%),
+    radial-gradient(ellipse at 32% 70%,#284d54 0 7%,transparent 8%),
+    radial-gradient(ellipse,#658247 0 12%,transparent 16%),
+    radial-gradient(ellipse,#ffd777 0 22%,transparent 25%);
+  background-size:auto,auto,auto,auto,24px 21px,12px 8px }
+.pan::before,.pan::after { content:""; position:absolute; top:39%; width:14%; height:18%;
+  border:5px solid #193c52; border-radius:8px }
+.pan::before { right:100% } .pan::after { left:100% }
+.lemon { position:absolute; top:9%; left:35%; width:27%; height:14%;
+  background:repeating-conic-gradient(at 50% 0,#fff29b 0deg 24deg,#fffada 25deg 30deg);
+  border:3px solid #f9e252; border-radius:0 0 100px 100px; transform:rotate(9deg) }
+.lemon.second { top:70%; left:39%; transform:rotate(-35deg) }
+.toolbar { margin-top:16px; border:0 }
+.tabs { background:#e8f0f1 }
+.tabs button.active { color:white; background:#175684 }
+input[type=search] { background:#fff; border-color:#b9cbd1 }
+.workspace { border-radius:14px; background:white }
+aside { background:#fffdf7 }
+.card { background:#fff; border-color:#e3decd; border-top:3px solid #df713e; border-radius:10px }
+.station { color:#175679; background:#e3f2f4; font-weight:bold }
+h3 { font:750 20px/1.45 system-ui,sans-serif }
+.score { background:#fff2cf } .score strong { font:750 23px/1.1 system-ui,sans-serif }
+.map-note { color:#174d75; background:#fff9df }
+footer span:first-child { font:750 16px system-ui,sans-serif }
+@media(min-width:701px) {
+  aside { max-height:510px; overflow-y:auto }
+  .list-only aside { max-height:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px }
+  .list-only .list-heading,.list-only #empty { grid-column:1/-1; margin:0 }
+  .list-only .card { margin:0; max-width:none }
+}
+@media(max-width:700px) {
+  .intro { padding:25px 20px }
+  .hero-art { width:25%; }
+  .pan { width:92px; left:67% }
+  .tile-panel { left:22%; background-size:34px 34px }
+  .intro p { max-width:73% }
+  .stats { gap:14px }
+}
+@media(max-width:420px) {
+  .hero-art { width:18% }
+  .pan { width:72px; left:75% }
+  .intro h1 { font-size:28px }
+}
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
-    <span class="brand-icon" aria-hidden="true">◉</span>
+    <span class="brand-icon" aria-hidden="true">✿</span>
     <div class="brand-name">
-      米と記憶
-      <small>MY PAELLA JOURNAL</small>
+      スペイン料理店一覧
     </div>
   </div>
 </header>
 
 <main>
   <section class="intro">
-    <div class="eyebrow">A LITTLE SAFFRON, A LOT OF MEMORIES.</div>
-    <h1>おいしい記憶を、<br>地図にひとつずつ。</h1>
-    <p>あの街で出会った一皿も、また行きたいあのお店も。<br>
-       自分だけのパエリア手帖。</p>
+    <div class="hero-art" aria-hidden="true">
+      <div class="tile-panel"></div>
+      <div class="pan"><i class="lemon"></i><i class="lemon second"></i></div>
+    </div>
+    <div class="eyebrow">MI MAPA DE PAELLAS</div>
+    <h1>お店の地図と評価</h1>
+    <p>食べ歩いたお店の味・雰囲気・コスパを記録。</p>
     <div class="stats">
       <span><b>3</b>軒の記録</span>
       <span><b>9.1</b>平均評価 / 10</span>
@@ -275,7 +352,7 @@ footer span:first-child { color:var(--ink); font:16px serif }
     <div class="workspace">
       <aside>
         <div class="list-heading">
-          <h2>私のパエリアマップ</h2>
+          <h2>お店の記録</h2>
           <span id="result-count" aria-live="polite">3軒</span>
         </div>
 
@@ -379,8 +456,8 @@ footer span:first-child { color:var(--ink); font:16px serif }
 </main>
 
 <footer>
-  <span>米と記憶</span>
-  <span>おいしかった、を忘れないために。 · v1.1</span>
+  <span>スペイン料理店一覧</span>
+  <span>v1.3</span>
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -444,7 +521,7 @@ footer span:first-child { color:var(--ink); font:16px serif }
           radius:10,
           color:"#fffaf0",
           weight:3,
-          fillColor:"#c35c37",
+          fillColor:"#de5330",
           fillOpacity:1
         }).bindPopup(popup).addTo(map);
       });
